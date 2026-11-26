@@ -46,7 +46,7 @@
 		});
 
 		// if uncheck default styles remove features to it
-		jQuery('.spotify_search_default_styles').change(function(e) {
+		jQuery('.spotify_search_default_styles').on('change', function(e) {
 			if(!jQuery(this).is(":checked")) {
 				// Keep backward compatibility with old class name
 				jQuery('.spotify_search_default_styles_features').removeAttr('checked');

@@ -3,7 +3,7 @@
 /*
  Plugin Name: Search for Spotify
  Description: This plugin search in Spotify for tracks, albums, playlists and artists.
- Version: 2.1
+ Version: 2.2
  Author: Kiril Kirkov
  Author URI: https://github.com/kirilkirkov/
  License: GPLv2 or later
@@ -88,9 +88,9 @@ if(!class_exists('KirilKirkovSpotifySearch')) {
 			if (strpos($current_screen->base, Config::SETTINGS_GET_PARAM) === false) {
 				return;
 			}
-			wp_enqueue_style(Config::SCRIPTS_PREFIX.'boot_core_css', plugins_url('Includes/Admin/Assets/core.css', __FILE__ ));
-			wp_enqueue_style(Config::SCRIPTS_PREFIX.'boot_admin_css', plugins_url('Includes/Admin/Assets/admin.css', __FILE__ ));
-			wp_enqueue_script(Config::SCRIPTS_PREFIX.'boot_admin_js', plugins_url('Includes/Admin/Assets/admin.js', __FILE__ ), array(), false, true);
+			wp_enqueue_style(Config::SCRIPTS_PREFIX.'boot_core_css', plugins_url('Includes/Admin/Assets/core.css', __FILE__ ), array(), Config::VERSION);
+			wp_enqueue_style(Config::SCRIPTS_PREFIX.'boot_admin_css', plugins_url('Includes/Admin/Assets/admin.css', __FILE__ ), array(), Config::VERSION);
+			wp_enqueue_script(Config::SCRIPTS_PREFIX.'boot_admin_js', plugins_url('Includes/Admin/Assets/admin.js', __FILE__ ), array(), Config::VERSION, true);
 		}
 
 		/**
@@ -100,7 +100,7 @@ if(!class_exists('KirilKirkovSpotifySearch')) {
 		public function get_spotify_search_results()
 		{
 			// Verify nonce for security
-			if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'spotify_search_ajax_nonce')) {
+			if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'spotify_search_ajax_nonce')) {
 				wp_send_json_error(array('error' => __('Security check failed. Please refresh the page and try again.', 'kirilkirkov-spotify-search')));
 				exit;
 			}
@@ -112,14 +112,14 @@ if(!class_exists('KirilKirkovSpotifySearch')) {
 			try {
 
 				$xhr = new \KirilKirkov\SpotifyXhr();
-				echo json_encode(['result' => $xhr->getResults($_POST)]);
+				wp_send_json(['result' => $xhr->getResults($_POST)]);
 				exit;
 
 			} catch(\Exception $e) {
-				echo json_encode(['error' => $e->getMessage()]);
+				wp_send_json(['error' => $e->getMessage()]);
 				exit;
 			} catch (\SpotifyWebAPI\SpotifyWebAPIException $e) {
-				echo json_encode(['error' => $e->getMessage()]);
+				wp_send_json(['error' => $e->getMessage()]);
 				exit;
 			}
 		}
@@ -147,7 +147,7 @@ if(!class_exists('KirilKirkovSpotifySearch')) {
 			}
 
 			// load js
-			wp_enqueue_script(Config::SCRIPTS_PREFIX.'script_public_js', plugins_url( '/Includes/Public/spotify_search.js', __FILE__ ), array('jquery'), false, true);
+			wp_enqueue_script(Config::SCRIPTS_PREFIX.'script_public_js', plugins_url( '/Includes/Public/spotify_search.js', __FILE__ ), array('jquery'), Config::VERSION, true);
 			// Pass ajax_url and nonce to scripts
 			wp_localize_script(Config::SCRIPTS_PREFIX.'script_public_js', 'ajax_object', array( 
 				'ajax_url' => admin_url( 'admin-ajax.php' ),
@@ -158,7 +158,7 @@ if(!class_exists('KirilKirkovSpotifySearch')) {
 			
 			// load styles if they are not exluded from the settings
 			if(get_option(Config::INPUTS_PREFIX.'spotify_search_default_styles') === false || trim(get_option(Config::INPUTS_PREFIX.'spotify_search_default_styles')) === '' || get_option(Config::INPUTS_PREFIX.'spotify_search_default_styles') === '1') {
-				wp_enqueue_style(Config::SCRIPTS_PREFIX.'public_css', plugin_dir_url( __FILE__ ) . 'Includes/Public/spotify_search.css');
+				wp_enqueue_style(Config::SCRIPTS_PREFIX.'public_css', plugin_dir_url( __FILE__ ) . 'Includes/Public/spotify_search.css', array(), Config::VERSION);
 			}
 		}
 
@@ -223,7 +223,7 @@ if(!class_exists('KirilKirkovSpotifySearch')) {
 			add_menu_page( 
 				__( 'Spotify Search Plugin', 'kirilkirkov-spotify-search' ), 
 				__( 'Spotify Search', 'kirilkirkov-spotify-search' ), 
-				'administrator', 
+				'manage_options', 
 				Config::SETTINGS_GET_PARAM, 
 				array( $this, 'admin_page' ),
 				'dashicons-spotify',
@@ -231,7 +231,7 @@ if(!class_exists('KirilKirkovSpotifySearch')) {
 			);
 			
 			// Also add under Settings for backward compatibility
-			add_options_page( __( 'Spotify Search Plugin', 'kirilkirkov-spotify-search' ), __( 'Spotify Search', 'kirilkirkov-spotify-search' ), 'administrator', Config::SETTINGS_GET_PARAM, array( $this, 'admin_page' ) );
+			add_options_page( __( 'Spotify Search Plugin', 'kirilkirkov-spotify-search' ), __( 'Spotify Search', 'kirilkirkov-spotify-search' ), 'manage_options', Config::SETTINGS_GET_PARAM, array( $this, 'admin_page' ) );
 		}
 
 		public function admin_page()

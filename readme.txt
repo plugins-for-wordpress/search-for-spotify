@@ -3,8 +3,8 @@ Contributors: kirilkirkov
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=W5BR6K29BQX7E
 Tags: spotify search, spotify, spotify widget, spotify shortcode
 Requires at least: 4.7
-Tested up to: 6.9
-Stable tag: 2.1
+Tested up to: 7.2
+Stable tag: 2.2
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -85,3 +85,8 @@ Go to WordPress Spotify Settings, scroll down to "URL Parameters" section. Click
 * Added URL Parameters feature - add custom GET parameters to all Spotify links (perfect for referral links and tracking)
 * Improved CSS isolation for better theme compatibility
 * Enhanced absolute positioned results with better scrolling and z-index handling
+= 2.2 =
+* Tested up to WordPress 7.2
+* Fixed PHP warning when no results limit is set
+* Prepared scripts for jQuery 4
+* Security and coding standards improvements

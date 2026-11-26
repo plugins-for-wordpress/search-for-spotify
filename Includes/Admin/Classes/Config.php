@@ -4,6 +4,8 @@ namespace KirilKirkov\SpotifySearch;
 
 class Config
 {
+    const VERSION = '2.2'; // keep in sync with the plugin header Version and readme Stable tag
+
     const SEARCH_CACHE_GROUP = 'KirilKirkovSpotifySearch';
     const SEARCH_CACHE_TIME = 86400; // one day
 

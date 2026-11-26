@@ -84,6 +84,7 @@ class SpotifyXhr
             return [];
         }
 
+        $limit = 0; // 0 = not set in settings, Spotify's default limit is used
         if(get_option(Config::INPUTS_PREFIX.'spotify_search_limit') && (int)get_option(Config::INPUTS_PREFIX.'spotify_search_limit') > 0) {
             $limit = (int)get_option(Config::INPUTS_PREFIX.'spotify_search_limit');
             if($limit > 20) {

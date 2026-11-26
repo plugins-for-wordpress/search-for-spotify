@@ -111,7 +111,7 @@ function KirilKirkovSpotifySearch() {
         function spotifySearchSubmit(get_params = null) {
             let ss_formData = new FormData(main_form);
             let ss_formProps = Object.fromEntries(ss_formData);
-            if(jQuery.trim(ss_formProps.spotify_search_input) == '') return;
+            if(String(ss_formProps.spotify_search_input || '').trim() == '') return;
             ss_formProps.action = 'get_spotify_search_results'; // from backend
 
             results_container.empty();
@@ -173,7 +173,7 @@ function KirilKirkovSpotifySearch() {
             });
         }
 
-        jQuery('#kirilkirkov-spotify-search-container .spotify-search-form .spotify-search-clear').click(function() {
+        jQuery('#kirilkirkov-spotify-search-container .spotify-search-form .spotify-search-clear').on('click', function() {
             spotifySearchClearResults();
         });
 
